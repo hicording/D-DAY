@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시험 D-day 도전 보상</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{
+  --ink:#16205b; --ink-soft:#4a5488; --paper:#f3f6ff; --card:#ffffff;
+  --line:#d9e0f5; --hl:#ffd84a; --ok:#1fae7f; --ok-bg:#dff6ec; --warn:#ff6b57;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background:var(--paper);
+  font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:28px 28px; line-height:1.55;
+}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+
+/* D-day hero */
+.hero{background:var(--ink);color:#fff;border-radius:22px;padding:28px 24px 24px;text-align:center;position:relative;overflow:hidden}
+.hero .exam{font-size:1.15rem;font-weight:600;opacity:.9;margin:0}
+.hero .exam-date{font-size:.9rem;opacity:.6;margin:2px 0 0}
+.dday{
+  font-size:clamp(4.2rem,22vw,8.5rem);font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:10px 0 4px;
+  color:var(--ink);display:inline-block;padding:0 .18em;background:var(--hl);
+  transform:rotate(-1.5deg);border-radius:8px;
+}
+.dday.today{background:var(--warn);color:#fff}
+.dday.past{background:#7b84b8;color:#fff}
+.clock{display:flex;justify-content:center;gap:10px;margin-top:14px;font-variant-numeric:tabular-nums}
+.clock div{min-width:62px;background:rgba(255,255,255,.1);border-radius:12px;padding:8px 6px}
+.clock b{display:block;font-size:1.5rem;line-height:1.1}
+.clock span{font-size:.75rem;opacity:.7}
+.msg{margin:16px 0 0;font-size:1rem;font-weight:500}
+.edit-exam{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:6px 12px;font-size:.85rem}
+
+/* overall progress */
+.overall{margin:18px 0;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px 16px}
+.overall-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.bar{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:999px;transition:width .5s ease}
+
+h2{font-size:1.25rem;margin:30px 0 10px;display:flex;align-items:center;gap:8px}
+h2 small{font-weight:500;color:var(--ink-soft);font-size:.9rem}
+
+/* goals */
+.goal{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.goal.done{border-color:var(--ok);background:var(--ok-bg)}
+.goal-head{display:flex;gap:12px;align-items:flex-start}
+.check{flex:none;width:30px;height:30px;border-radius:9px;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:1.1rem;font-weight:800;color:#fff;padding:0}
+.goal.done .check{background:var(--ok);border-color:var(--ok)}
+.check:disabled{cursor:default}
+.goal-title{font-weight:700;font-size:1.05rem;margin:0}
+.goal.done .goal-title{text-decoration:line-through;text-decoration-thickness:2px}
+.reward-tag{display:inline-block;margin-top:4px;font-size:.88rem;background:var(--hl);border-radius:6px;padding:1px 8px;font-weight:600}
+.goal-body{margin-top:10px}
+.num-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.num-row input{width:88px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;text-align:right;background:#fff}
+.num-row .unit{color:var(--ink-soft)}
+.mini{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:5px 11px;font-weight:700}
+.mini:hover{background:var(--hl)}
+.del{margin-left:auto;background:none;border:0;color:var(--ink-soft);font-size:.85rem;text-decoration:underline;padding:4px}
+.goal .bar{height:10px;margin-top:10px}
+
+/* vault */
+.vault{display:grid;gap:10px}
+.prize{display:flex;align-items:center;gap:12px;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.prize .ico{font-size:1.6rem;flex:none;width:40px;text-align:center}
+.prize.got{border:2px solid var(--hl);background:#fffbe6}
+.prize.used{opacity:.55;border-style:solid;border-color:var(--line);background:#fff}
+.prize .txt{flex:1;min-width:0}
+.prize .txt b{display:block}
+.prize .txt span{font-size:.85rem;color:var(--ink-soft)}
+.prize.locked .txt b{filter:blur(5px);user-select:none}
+.use{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-weight:700}
+.empty{color:var(--ink-soft);padding:14px;text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:14px}
+
+/* forms */
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px}
+.panel label{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
+.panel label:first-child{margin-top:0}
+.panel input,.panel select{width:100%;border:2px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary{margin-top:14px;width:100%;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700;font-size:1rem}
+.primary:hover{background:#26338a}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.tools button{background:#fff;border:2px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.9rem}
+.tools button:hover{border-color:var(--ink)}
+.note{font-size:.82rem;color:var(--ink-soft);margin-top:8px}
+
+/* modal / toast */
+.modal-bg{position:fixed;inset:0;background:rgba(22,32,91,.7);display:none;place-items:center;z-index:50;padding:20px}
+.modal-bg.show{display:grid}
+.modal{background:#fff;border-radius:22px;padding:28px 24px;max-width:380px;width:100%;text-align:center;border:4px solid var(--hl);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.modal .big{font-size:3.4rem;line-height:1}
+.modal h3{margin:8px 0 2px;font-size:1.3rem}
+.modal .prize-text{font-size:1.4rem;font-weight:800;background:var(--hl);display:inline-block;padding:2px 12px;border-radius:8px;margin:10px 0}
+.modal p{margin:6px 0;color:var(--ink-soft)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+@media (prefers-reduced-motion:reduce){.modal{animation:none}.bar i{transition:none}}
+@media (max-width:480px){.two{grid-template-columns:1fr}.clock div{min-width:56px}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="wrap">
+
+  <section class="hero" aria-live="polite">
+    <button class="edit-exam" id="btnEditExam">시험 바꾸기</button>
+    <p class="exam" id="examName"></p>
+    <p class="exam-date" id="examDate"></p>
+    <div class="dday" id="dday">D-0</div>
+    <div class="clock" id="clock">
+      <div><b id="cd">0</b><span>일</span></div>
+      <div><b id="ch">0</b><span>시간</span></div>
+      <div><b id="cm">0</b><span>분</span></div>
+      <div><b id="cs">0</b><span>초</span></div>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="overall">
+    <div class="overall-top"><span>목표 달성률</span><span id="overallText">0 / 0</span></div>
+    <div class="bar"><i id="overallBar"></i></div>
+  </section>
+
+  <h2>🎯 나의 목표 <small>달성하면 보상이 바로 열려요</small></h2>
+  <div id="goalList"></div>
+
+  <h2>🎁 보상 보관함 <small id="vaultCount"></small></h2>
+  <div class="vault" id="vault"></div>
+
+  <h2>➕ 목표 추가</h2>
+  <div class="panel">
+    <label for="gTitle">목표</label>
+    <input id="gTitle" maxlength="60" placeholder="예: 수학 문제집 1단원 끝내기">
+    <div class="two">
+      <div>
+        <label for="gType">달성 방식</label>
+        <select id="gType">
+          <option value="check">체크하면 달성</option>
+          <option value="num">숫자가 목표에 닿으면 달성</option>
+        </select>
+      </div>
+      <div id="numFields" style="display:none">
+        <label for="gTarget">목표 숫자 / 단위</label>
+        <div class="two" style="gap:6px">
+          <input id="gTarget" type="number" min="1" placeholder="100">
+          <input id="gUnit" maxlength="6" placeholder="쪽">
+        </div>
+      </div>
+    </div>
+    <label for="gReward">걸어둘 보상</label>
+    <input id="gReward" maxlength="60" placeholder="예: 치킨 먹기, 게임 1시간, 간식 쿠폰">
+    <button class="primary" id="btnAdd">목표 추가하기</button>
+  </div>
+
+  <div class="tools">
+    <button id="btnExport">기록 내려받기</button>
+    <button id="btnImport">기록 불러오기</button>
+    <button id="btnReset">처음부터 다시</button>
+    <input type="file" id="fileIn" accept="application/json" hidden>
+  </div>
+  <p class="note">기록은 이 기기의 브라우저에 저장돼요. 다른 기기에서 쓰려면 ‘기록 내려받기’ 후 ‘기록 불러오기’를 사용하세요.</p>
+</div>
+
+<!-- exam edit modal -->
+<div class="modal-bg" id="examModal">
+  <div class="modal" style="text-align:left;border-color:var(--ink)">
+    <h3>시험 정보</h3>
+    <div class="panel" style="border:0;padding:0;margin-top:8px">
+      <label for="eName">시험 이름</label>
+      <input id="eName" maxlength="30">
+      <label for="eDate">시험 날짜</label>
+      <input id="eDate" type="date">
+      <button class="primary" id="eSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- reward modal -->
+<div class="modal-bg" id="rewardModal">
+  <div class="modal">
+    <div class="big">🎉</div>
+    <h3>목표 달성! 보상이 도착했어요</h3>
+    <p id="rmGoal"></p>
+    <div class="prize-text" id="rmPrize"></div>
+    <p>보상 보관함에서 확인하고, 사용하면 ‘사용했어요’를 눌러 주세요.</p>
+    <button class="primary" id="rmClose">좋아요!</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   선생님 설정: 아래 PRESET을 고치면 학생들이 처음 열었을 때
+   이 시험 날짜·목표·보상이 기본으로 들어가 있어요.
+   (이미 쓰던 기기는 ‘처음부터 다시’를 누르면 적용돼요)
+   ===================================================== */
+function inDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+const PRESET = {
+  exam: { name: "기말고사", date: inDays(30) },
+  goals: [
+    { title: "수학 문제집 풀기", type: "num", target: 100, current: 0, unit: "쪽", reward: "좋아하는 간식 1개" },
+    { title: "영어 단어 암기", type: "num", target: 300, current: 0, unit: "개", reward: "게임 30분" },
+    { title: "오답노트 정리 끝내기", type: "check", reward: "치킨 한 번" }
+  ]
+};
+
+const KEY = "exam-dday-v1";
+let state = load();
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.exam && Array.isArray(s.goals)) return s; }catch(e){}
+  return fresh();
+}
+function fresh(){
+  return {
+    exam: {...PRESET.exam},
+    goals: PRESET.goals.map(g => ({ id: uid(), done:false, claimed:false, current:0, ...g }))
+  };
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+
+/* ---------- D-day ---------- */
+function examTime(){ return new Date(state.exam.date + "T00:00:00"); }
+function tick(){
+  const now = new Date();
+  const target = examTime();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((target - startToday) / 86400000);
+  const el = $("dday");
+  el.classList.remove("today","past");
+  let label, msg;
+  if(days > 0){ label = "D-" + days; }
+  else if(days === 0){ label = "D-DAY"; el.classList.add("today"); }
+  else { label = "D+" + Math.abs(days); el.classList.add("past"); }
+  el.textContent = label;
+
+  let diff = Math.max(0, target - now);
+  const d = Math.floor(diff/86400000); diff %= 86400000;
+  const h = Math.floor(diff/3600000); diff %= 3600000;
+  const m = Math.floor(diff/60000); const s = Math.floor((diff%60000)/1000);
+  $("cd").textContent = d; $("ch").textContent = pad(h); $("cm").textContent = pad(m); $("cs").textContent = pad(s);
+
+  const total = state.goals.length, done = state.goals.filter(g=>g.done).length;
+  if(days < 0) msg = "시험이 끝났어요. 수고했어요! 🎓";
+  else if(days === 0) msg = "오늘이에요. 지금까지 한 만큼 충분히 해낼 수 있어요! 💪";
+  else if(total && done === total) msg = "목표를 모두 달성했어요! 새 목표를 추가해 볼까요?";
+  else if(days <= 3) msg = "마지막 스퍼트! 오늘 할 목표 하나만 더 끝내요.";
+  else if(days <= 7) msg = "일주일 남았어요. 약한 부분부터 다시 봐요.";
+  else msg = "오늘 하나만 끝내도 내일의 내가 편해져요.";
+  $("msg").textContent = msg;
+}
+
+function renderExam(){
+  $("examName").textContent = state.exam.name;
+  const d = examTime();
+  const wd = ["일","월","화","수","목","금","토"][d.getDay()];
+  $("examDate").textContent = `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${wd})`;
+  tick();
+}
+
+/* ---------- goals ---------- */
+function progressOf(g){
+  if(g.type==="num") return Math.min(100, Math.round((g.current / g.target) * 100));
+  return g.done ? 100 : 0;
+}
+function renderGoals(){
+  const box = $("goalList"); box.innerHTML = "";
+  if(!state.goals.length){
+    box.innerHTML = '<div class="empty">아직 목표가 없어요. 아래에서 첫 목표와 보상을 정해 보세요.</div>';
+  }
+  state.goals.forEach(g=>{
+    const div = document.createElement("div");
+    div.className = "goal" + (g.done ? " done" : "");
+
+    const head = document.createElement("div"); head.className = "goal-head";
+    const chk = document.createElement("button");
+    chk.className = "check"; chk.textContent = g.done ? "✓" : "";
+    chk.setAttribute("aria-label", g.done ? "달성한 목표" : "목표 달성 체크");
+    if(g.type==="num"){ chk.disabled = true; }
+    else chk.onclick = () => toggleCheck(g.id);
+    const info = document.createElement("div");
+    const t = document.createElement("p"); t.className = "goal-title"; t.textContent = g.title;
+    const r = document.createElement("span"); r.className = "reward-tag"; r.textContent = "🎁 " + g.reward;
+    info.append(t, r);
+    head.append(chk, info);
+    div.append(head);
+
+    const body = document.createElement("div"); body.className = "goal-body";
+    if(g.type==="num"){
+      const row = document.createElement("div"); row.className = "num-row";
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = 0; inp.value = g.current;
+      inp.setAttribute("aria-label", g.title + " 현재 기록");
+      inp.onchange = () => setNum(g.id, Number(inp.value)||0);
+      const unit = document.createElement("span"); unit.className = "unit";
+      unit.textContent = `${g.unit||""} / 목표 ${g.target}${g.unit||""}`;
+      row.append(inp, unit);
+      [1,5,10].forEach(n=>{
+        const b = document.createElement("button"); b.className = "mini"; b.textContent = "+" + n;
+        b.onclick = () => setNum(g.id, g.current + n);
+        row.append(b);
+      });
+      const bar = document.createElement("div"); bar.className = "bar";
+      bar.innerHTML = '<i></i>'; bar.firstChild.style.width = progressOf(g) + "%";
+      body.append(row, bar);
+    }
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "삭제";
+    del.onclick = () => { if(confirm("이 목표를 삭제할까요?")){ state.goals = state.goals.filter(x=>x.id!==g.id); save(); renderAll(); } };
+    const delRow = document.createElement("div"); delRow.style.display = "flex"; delRow.append(del);
+    body.append(delRow);
+    div.append(body);
+    box.append(div);
+  });
+}
+
+function toggleCheck(id){
+  const g = state.goals.find(x=>x.id===id); if(!g) return;
+  if(!g.done){ achieve(g); }
+  else if(!g.claimed){ g.done = false; }  // 사용 전이면 되돌리기 가능
+  save(); renderAll();
+}
+function setNum(id, v){
+  const g = state.goals.find(x=>x.id===id); if(!g) return;
+  g.current = Math.max(0, v);
+  if(!g.done && g.current >= g.target) achieve(g);
+  save(); renderAll();
+}
+function achieve(g){
+  g.done = true; g.doneAt = Date.now();
+  showReward(g);
+}
+
+/* ---------- vault ---------- */
+function renderVault(){
+  const box = $("vault"); box.innerHTML = "";
+  const got = state.goals.filter(g=>g.done).length;
+  $("vaultCount").textContent = state.goals.length ? `${got} / ${state.goals.length}개 획득` : "";
+  if(!state.goals.length){ box.innerHTML = '<div class="empty">목표를 추가하면 보상이 여기에 잠겨 있어요.</div>'; return; }
+  const sorted = [...state.goals].sort((a,b)=> (b.done - a.done) || ((a.claimed?1:0)-(b.claimed?1:0)));
+  sorted.forEach(g=>{
+    const p = document.createElement("div");
+    p.className = "prize " + (!g.done ? "locked" : g.claimed ? "used" : "got");
+    const ico = document.createElement("div"); ico.className = "ico"; ico.textContent = g.done ? (g.claimed ? "✅" : "🎁") : "🔒";
+    const txt = document.createElement("div"); txt.className = "txt";
+    const b = document.createElement("b"); b.textContent = g.reward;
+    const s = document.createElement("span"); s.textContent = g.done ? (g.claimed ? "사용 완료" : `‘${g.title}’ 달성으로 획득`) : `‘${g.title}’ 달성하면 열려요`;
+    txt.append(b, s); p.append(ico, txt);
+    if(g.done && !g.claimed){
+      const u = document.createElement("button"); u.className = "use"; u.textContent = "사용했어요";
+      u.onclick = () => { g.claimed = true; save(); renderAll(); };
+      p.append(u);
+    }
+    box.append(p);
+  });
+}
+
+function renderOverall(){
+  const total = state.goals.length, done = state.goals.filter(g=>g.done).length;
+  $("overallText").textContent = `${done} / ${total}`;
+  $("overallBar").style.width = (total ? Math.round(done/total*100) : 0) + "%";
+}
+function renderAll(){ renderExam(); renderGoals(); renderVault(); renderOverall(); }
+
+/* ---------- reward popup + confetti ---------- */
+function showReward(g){
+  $("rmGoal").textContent = `‘${g.title}’ 달성`;
+  $("rmPrize").textContent = "🎁 " + g.reward;
+  $("rewardModal").classList.add("show");
+  confetti();
+}
+$("rmClose").onclick = () => $("rewardModal").classList.remove("show");
+
+const cv = $("fx"), cx = cv.getContext("2d");
+function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", fit); fit();
+let parts = [], raf = null;
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#ffd84a","#ff6b57","#1fae7f","#4f6bff","#ffffff"];
+  for(let i=0;i<160;i++){
+    parts.push({
+      x: cv.width/2, y: cv.height*0.45,
+      vx: (Math.random()-0.5)*16, vy: -Math.random()*14-4,
+      s: Math.random()*8+4, r: Math.random()*6, vr:(Math.random()-0.5)*0.4,
+      c: colors[i%colors.length], life: 140
+    });
+  }
+  if(!raf) raf = requestAnimationFrame(loop);
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts = parts.filter(p=>p.life>0);
+  parts.forEach(p=>{
+    p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life--;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1,p.life/40);
+    cx.fillStyle = p.c; cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); cx.restore();
+  });
+  raf = parts.length ? requestAnimationFrame(loop) : null;
+  if(!parts.length) cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* ---------- add goal ---------- */
+$("gType").onchange = () => { $("numFields").style.display = $("gType").value==="num" ? "" : "none"; };
+$("btnAdd").onclick = () => {
+  const title = $("gTitle").value.trim(), reward = $("gReward").value.trim();
+  const type = $("gType").value, target = Number($("gTarget").value), unit = $("gUnit").value.trim();
+  if(!title){ $("gTitle").focus(); return alert("목표를 입력해 주세요."); }
+  if(!reward){ $("gReward").focus(); return alert("걸어둘 보상을 입력해 주세요."); }
+  if(type==="num" && !(target>0)){ $("gTarget").focus(); return alert("목표 숫자를 1 이상으로 입력해 주세요."); }
+  state.goals.push({ id: uid(), title, reward, type, target: type==="num"?target:undefined, unit, current:0, done:false, claimed:false });
+  ["gTitle","gReward","gTarget","gUnit"].forEach(i=>$(i).value="");
+  save(); renderAll();
+};
+
+/* ---------- exam edit ---------- */
+$("btnEditExam").onclick = () => {
+  $("eName").value = state.exam.name; $("eDate").value = state.exam.date;
+  $("examModal").classList.add("show");
+};
+$("eSave").onclick = () => {
+  const n = $("eName").value.trim(), d = $("eDate").value;
+  if(!n || !d) return alert("시험 이름과 날짜를 모두 입력해 주세요.");
+  state.exam = { name:n, date:d }; save();
+  $("examModal").classList.remove("show"); renderAll();
+};
+$("examModal").addEventListener("click", e => { if(e.target.id==="examModal") $("examModal").classList.remove("show"); });
+
+/* ---------- backup ---------- */
+$("btnExport").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  a.download = "dday-record.json"; a.click(); URL.revokeObjectURL(a.href);
+};
+$("btnImport").onclick = () => $("fileIn").click();
+$("fileIn").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const s = JSON.parse(rd.result);
+      if(!s.exam || !Array.isArray(s.goals)) throw 0;
+      state = s; save(); renderAll();
+    }catch(_){ alert("올바른 기록 파일이 아니에요."); }
+  };
+  rd.readAsText(f); e.target.value = "";
+};
+$("btnReset").onclick = () => {
+  if(confirm("모든 기록을 지우고 처음 설정으로 돌아갈까요?")){ state = fresh(); save(); renderAll(); }
+};
+
+renderAll();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
